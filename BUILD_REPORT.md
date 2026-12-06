@@ -2,7 +2,7 @@
 
 ## What was built
 
-A SQL only portfolio project on the verified Brazil 2026 election data from the local-only Python project, in the same story driven style as the Executive Orders in SQL, Retail in SQL, and China in SQL projects, but on an election: two rounds, a comeback, a decomposition, regions over time, and an honest test of the fraud claim. Built locally only. Nothing was published, pushed, or posted.
+A SQL only portfolio project on the verified Brazil 2026 election data from the Python project, in the same story driven style as the Executive Orders in SQL, Retail in SQL, and China in SQL projects, but on an election: two rounds, a comeback, a decomposition, regions over time, and an honest test of the fraud claim. Published at github.com/jwavalosq/sql-brazil-2026, story site https://jwavalosq.github.io/sql-brazil-2026/.
 
 ## Sources
 
@@ -83,4 +83,4 @@ Em-dash check: grep for the em-dash character across the text files in the proje
 
 ## What still needs the user
 
-Nothing except a publishing decision, if one is ever wanted. This build is explicitly local-only: no GitHub repo was created, nothing was pushed, and nothing was posted. If publishing is wanted later, it needs the user's explicit go-ahead. The folder is ready as-is, but the raw votacao ZIPs would need re-downloading first if a fully reproducible published repo is wanted.
+Published Dec 6, 2026 at github.com/jwavalosq/sql-brazil-2026, story site https://jwavalosq.github.io/sql-brazil-2026/. The folder is ready as-is, but the raw votacao ZIPs would need re-downloading first if a fully reproducible published repo is wanted.
