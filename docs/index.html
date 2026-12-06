@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brazil 2026 in SQL: Learn SQL on a Comeback, a Decomposition, and a Disputed Runoff</title>
+<style>
+body { font-family: Georgia, serif; max-width: 820px; margin: 0 auto; padding: 24px; line-height: 1.6; color: #222; }
+h1 { font-size: 2em; }
+h2 { margin-top: 2em; border-top: 1px solid #ccc; padding-top: 0.5em; }
+code { background: #f2f2f2; padding: 1px 5px; }
+pre { background: #f7f7f7; padding: 12px; overflow-x: auto; }
+img { max-width: 100%; height: auto; }
+.note { background: #fff8e1; border-left: 4px solid #d9a400; padding: 10px 14px; }
+.correction { background: #fdecea; border-left: 4px solid #b3261e; padding: 10px 14px; }
+a { color: #0b5394; }
+</style>
+</head>
+<body>
+
+<h1>Brazil 2026 in SQL</h1>
+<p>I started with a simple question. Flavio Bolsonaro led the first round of Brazil's 2026 presidential election, and Lula won the runoff three weeks later. Where did Lula's extra 10.4 million votes come from, and can I prove the arithmetic with SQL alone? I put the 2026 results, the municipality swings, the vote decomposition, and the state history from 1998 to 2026 into one small database, 7 tables and 17,389 rows, and I worked through it one query at a time. Round 1: Flavio 56,104,503 votes, 47.03 percent, against Lula 53,879,538, 45.16 percent. Round 2: Lula 64,256,232, 51.79 percent, against Flavio 59,826,041, 48.21 percent, a margin of 4,430,191 votes. No toy data. No server. Just SQLite, six query files, and questions a recruiter would actually ask.</p>
+
+<p>Brazil elects its president in two rounds: if nobody passes 50 percent of valid votes in round 1, the top two go to a runoff. Valid votes are votes for a candidate, not blank or null votes. A share of valid votes is a candidate's votes divided by all valid votes. The PT share is the Workers' Party candidate's share of valid votes in the decisive round.</p>
+
+<div class="note">
+<p><strong>About the dispute, up front.</strong> Flavio Bolsonaro refused to concede after the runoff, alleged fraud over a Supreme Court judge's last-minute order extending voting by two hours in certain regions, pledged to seek annulment, and then fled to Miami on October 28, 2026, after a passport-surrender order. The electoral court (TSE), foreign governments, and his own party (PL) accepted the result. <strong>The TSE count is the source of truth in this project.</strong> The contestation is labelled wherever results are shown, never hidden, and never treated, by itself, as proof of fraud or proof of cleanliness. The capstone tests only what aggregate data can actually test, and says plainly what it cannot test. Vote totals alone prove neither cleanliness nor fraud, and the extended-hours claim cannot be tested from these files, because they contain no voting-hours field.</p>
+</div>
+
+<div class="correction">
+<p><strong>A correction: Lula won 13 states, not 17.</strong> The Python project BUILD_REPORT said Lula won 17 of 27 states. That does not check out. Counting states where Lula's round 2 share beats 50 percent of valid votes in the state file gives 13 states, plus the abroad unit, which is not a state. The history table's winner column for 2026 is also wrong: the Python build hardcoded the winner to Lula for every 2026 row, even in states he lost. This project recomputes every state winner from the vote shares, and uses 13 everywhere. See BUILD_REPORT.md for the full note.</p>
+</div>
+
+<p><strong>How to run this project.</strong> In Colab, open a new notebook, upload or clone this project folder, install the requirements, and run the loader to rebuild the database. On your laptop, install the requirements, then build the database, then run the query files in order:</p>
+<pre>pip install -r requirements.txt
+python3 scripts/load_database.py
+sqlite3 brazil.db &lt; sql/01_foundations.sql</pre>
+<p>Repeat the last command for files 02 through 06. The database file is gitignored on purpose: you rebuild it any time with the load script, which loads the 7 processed CSVs in data/processed/. The source is the verified Brazil 2026 Python project, built from TSE open data. See PROVENANCE.md for the full source list.</p>
+
+<p>Built locally only. Nothing was published, pushed, or posted.</p>
+
+<h2>Chapter 1: Foundations. What is actually in these tables?</h2>
+<p><strong>The question I started with:</strong> What is in these tables, and how do I look at just the rows I care about?</p>
+<p><strong>What the SQL does:</strong> <code>SELECT</code> picks columns. <code>WHERE</code> filters rows. <code>ORDER BY</code> sorts them. <code>LIMIT</code> keeps only the first few. <code>DISTINCT</code> removes duplicates. <code>LIKE</code> searches inside text.</p>
+<p><strong>What I found:</strong> The national table holds 2 rounds. The candidate table holds 12 candidates in round 1 and 2 in round 2. The state table holds 28 units, the 27 states plus voters abroad. The municipality table holds 5,757 places times 2 rounds. The strongest state for Lula in round 2 is Piaui at 75.88 percent, the weakest is Roraima at 27.54 percent. The biggest eliminated candidate is Cury with 3,448,569 votes. Sao Paulo city gave Lula the most votes of any municipality in round 2, 3,864,354.</p>
+<p><img src="charts/02_round1_candidates.png" alt="Round 1 votes, top 6 candidates"></p>
+<p>Follow along: <a href="../sql/01_foundations.sql">01_foundations.sql</a></p>
+
+<h2>Chapter 2: Aggregations. How big was the comeback?</h2>
+<p><strong>The question I started with:</strong> How big was the comeback, who is biggest, and which groups dominate?</p>
+<p><strong>What the SQL does:</strong> <code>COUNT</code> counts rows. <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, and <code>MAX</code> summarize numbers. <code>GROUP BY</code> splits rows into groups, one result row per group. <code>HAVING</code> filters groups, the way <code>WHERE</code> filters single rows.</p>
+<p><strong>What I found:</strong> Lula gained 10,376,694 votes between rounds and Flavio gained 3,721,538, a combined gain of 14,098,232, which equals the eliminated pool of 9,316,747 plus the valid vote increase of 4,781,485, exactly. But Lula alone gained 111.4 percent of the whole eliminated pool, so at least 1,059,947 of his votes must have come from other sources. The Northeast gives Lula his best regional share, 69.37 percent, and the North is almost tied at 50.01 percent. The PT share by year runs from 31.71 percent in 1998 to 51.79 percent in 2026.</p>
+<p><img src="charts/01_rounds.png" alt="Votes in millions, round 1 vs round 2"></p>
+<p><img src="charts/03_decomposition.png" alt="Where the round 2 gains came from"></p>
+<p>Follow along: <a href="../sql/02_aggregations.sql">02_aggregations.sql</a></p>
+
+<h2>Chapter 3: Joins. What do the tables say together?</h2>
+<p><strong>The question I started with:</strong> How do I combine tables that share a key, and how do I prove two tables agree?</p>
+<p><strong>What the SQL does:</strong> A <code>JOIN</code> matches rows from two tables on a shared value. <code>INNER JOIN</code> keeps only rows that match on both sides. <code>LEFT JOIN</code> keeps every row from the left table and fills NULL where the right table has no match, so "no match" stays visible. A self-join joins a table to itself with two aliases, to compare rows inside the same table.</p>
+<p><strong>What I found:</strong> Every one of the 27 states swung toward Lula between rounds, from plus 4.50 points in Rondonia to plus 9.28 points in Goias. The state table and the history table agree on the 2026 PT share to 0.00 points for every state. Only 2 states flipped their winner against 2022: Amapa to the PT and Tocantins away from the PT. The municipality self-join reproduces the swing table top 5 exactly, led by Sao Paulo city with a gain of 812,005 votes. Domestic gains plus abroad gains equal the national gains exactly.</p>
+<p><img src="charts/06_state_share.png" alt="Lula share by state, round 2, 2026"></p>
+<p>Follow along: <a href="../sql/03_joins.sql">03_joins.sql</a></p>
+
+<h2>Chapter 4: Window functions. Ranking and change over time.</h2>
+<p><strong>The question I started with:</strong> How do I rank things, track a running total, and compare each year with the year before, without collapsing rows?</p>
+<p><strong>What the SQL does:</strong> A window function computes across rows related to the current row, but keeps every row in the result. <code>GROUP BY</code> collapses groups. Window functions do not. <code>RANK</code> gives tied rows the same number. <code>ROW_NUMBER</code> never ties. <code>LAG</code> pulls the previous row's value, so you can compute change. A running total sums every row up to the current row.</p>
+<p><strong>What I found:</strong> Piaui is rank 1 by Lula share in round 2, Roraima is rank 27, last, a gap of 48.34 points. The running total of municipality gains reaches 4,682,117 after the top 100 places, 45.3 percent of the domestic gain, against 38.7 percent of the domestic electorate. The biggest jump in PT share between elections is 2002, plus 29.56 points over 1998. In 2026 the share rose 0.89 points over 2022. Sao Paulo state gives 18.86 percent of Lula's national round 2 votes, the biggest single share.</p>
+<p><img src="charts/04_pt_share_region.png" alt="PT share by region, round 2, 2026"></p>
+<p><img src="charts/05_pt_history.png" alt="PT share in the decisive round, 1998 to 2026"></p>
+<p>Follow along: <a href="../sql/04_window_functions.sql">04_window_functions.sql</a></p>
+
+<h2>Chapter 5: CTEs and CASE. Scoring the regions, bucket by bucket.</h2>
+<p><strong>The question I started with:</strong> How do I break a hard question into steps, and sort rows into labeled buckets?</p>
+<p><strong>What the SQL does:</strong> <code>WITH</code> names a step, so a long query reads top to bottom. <code>CASE WHEN</code> sorts each row into a bucket by a rule you state. The buckets are yours: change the thresholds and the counts change, so always state the thresholds.</p>
+<p><strong>What I found:</strong> Against each region's own 1998 to 2022 mean, the Northeast is plus 4.86 points, the Southeast plus 0.51, the North minus 1.61, the Center-West minus 2.39, and the South minus 5.60. Almost every municipality swung toward Lula: only 4 have a negative swing, while 2,467 sit in the 2.5 to 5 point bucket and 2,414 in the 5 to 7.5 point bucket. In the Northeast, Lula's gain was 163.2 percent of the eliminated pool, and in the Southeast 110.5 percent. The correlation between the abstention drop and the Lula vote gain is 0.052, and against the share swing it is 0.083. Both are weak.</p>
+<p><img src="charts/07_swing_buckets.png" alt="Municipalities by Lula swing"></p>
+<p><img src="charts/08_turnout_region.png" alt="Turnout by region, round 2, 2026"></p>
+<p>Follow along: <a href="../sql/05_ctes_and_case.sql">05_ctes_and_case.sql</a></p>
+
+<h2>Chapter 6: Capstone. Five interview questions.</h2>
+<p><strong>The question I started with:</strong> Can I answer a recruiter question in one query, and say what the answer does and does not prove?</p>
+<p><strong>What the SQL does:</strong> Each capstone query combines the earlier steps: filtering, grouping, window functions, and CTEs, in a single query with a plain language answer in the comments.</p>
+<p><strong>What I found:</strong> One, Lula's extra votes are fully covered in aggregate by the eliminated pool plus the valid increase, but his gain alone beats the whole eliminated pool, so at least 1,059,947 votes came from other sources. Two, Lula won 13 of 27 states, flipped Minas Gerais between rounds, and only Amapa and Tocantins flipped against 2022. Three, the gain was broad: 98.6 percent of municipalities gained Lula votes, with a median swing of plus 5.13 points. Four, the 2026 PT share of 51.79 percent sits near the middle of the 1998 to 2026 range, but the direction between rounds is unusual: Flavio led round 1 by 1.87 points and Lula won round 2 by 3.58 points. Five, the data passes the four tests it can do, broad gain, arithmetic that adds up, modest concentration, weak turnout link, and cannot test the two-hour extension claim at all, because the files contain no voting-hours field.</p>
+<p>Follow along: <a href="../sql/06_capstone.sql">06_capstone.sql</a></p>
+
+<h2>What I would say in an interview</h2>
+<p>The comeback adds up, happened almost everywhere rather than in a few places, and looks like what happens when millions of voters have to choose again and millions more show up. The Southeast supplied the most new Lula votes, 4,800,333, and the Northeast supplied the most relative to its eliminated pool, 163.2 percent. But I would also say what the numbers cannot do: they cannot track individual voters, they cannot split Lula's gain into votes from particular eliminated candidates, and they cannot test the two-hour extension claim, because the files contain no voting-hours field. Vote totals alone prove neither cleanliness nor fraud, and I would not claim otherwise.</p>
+<p>And I would own the correction: the first version of this story said Lula won 17 states. Recomputing from the state file gives 13. The history table's winner column for 2026 is hardcoded, so it could not catch the error. Checking a headline against the file it came from is the whole point of the project.</p>
+
+<h2>The honest limits, read this before you quote a total</h2>
+<p>The dispute is labeled, never hidden, and the TSE count is the source of truth. Totals prove neither cleanliness nor fraud. The extended-hours cut is untestable: the TSE files contain no voting-hours field, and no municipality-level extension list was found. Do not present any fraud conclusion from this project. The winner column in the history table is wrong for 2026, hardcoded to Lula for every row, so state winners are recomputed from vote shares, giving 13 states, not 17. 1998 is structurally different: its TSE file has no Brazil-level candidate file, so president rows came from the Brazil-wide file, and its nominal votes column is all zeros, so the valid column was used instead. TSE municipality codes are not IBGE codes: 5,537 of 5,571 municipalities matched by name, 34 unmatched are kept in the files and excluded from maps only, and this project draws no municipality maps. No demographic overlays exist in these files, so no demographic claim appears here. The 1989 and 1994 elections are not in the regional series, which starts in 1998. The decomposition estimates flows from aggregate data, not individual voters, so it proves what was possible and gives bounds, and no exact split by eliminated candidate is claimed.</p>
+
+</body>
+</html>
