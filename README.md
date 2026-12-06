@@ -4,7 +4,7 @@ I started with a simple question. Flavio Bolsonaro led the first round of Brazil
 
 Flavio led round 1 by about 2.2 million votes, 47.03 percent against 45.16 percent. In round 2, Lula won with 51.79 percent, 64,256,232 votes, against Flavio's 48.21 percent, 59,826,041 votes, a margin of 4,430,191. I wanted to see where the extra votes came from, region by region, state by state, municipality by municipality, and to say plainly where the data is strong and where it is not.
 
-Built locally only. Nothing was published, nothing was pushed, nothing was posted.
+Published at github.com/jwavalosq/sql-brazil-2026, story site https://jwavalosq.github.io/sql-brazil-2026/.
 
 ## About the dispute, up front
 
@@ -129,4 +129,4 @@ No language model was trained or used here. This project is SQL only, by design:
 - `data/processed/`: the 7 source CSVs, copied from the verified Brazil 2026 Python project.
 - `BUILD_REPORT.md`, `PROVENANCE.md`: sources, build steps, verification log.
 
-Built locally only. Nothing was published, pushed, or posted.
+Published at github.com/jwavalosq/sql-brazil-2026, story site https://jwavalosq.github.io/sql-brazil-2026/.
