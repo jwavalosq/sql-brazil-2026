@@ -2,7 +2,7 @@
 
 ## Source, with what was taken from it
 
-All 7 CSVs in data/processed/ are copies of the verified processed files from the local-only Python project, ~/workspace/brazil-2026-elections/data/processed/. No new data was collected for this SQL project, and no number was invented. The Python project fetched and checked the data on Nov 2, 2026. Its full provenance is in ~/workspace/brazil-2026-elections/data/raw/PROVENANCE.md. Read that file for the complete source notes. The summary below is what this SQL project uses.
+All 7 CSVs in data/processed/ are copies of the verified processed files from the Python project, ~/workspace/brazil-2026-elections/data/processed/. No new data was collected for this SQL project, and no number was invented. The Python project fetched and checked the data on Nov 2, 2026. Its full provenance is in ~/workspace/brazil-2026-elections/data/raw/PROVENANCE.md. Read that file for the complete source notes. The summary below is what this SQL project uses.
 
 - TSE open data, Superior Electoral Court, candidate votes by municipality and zone (`votacao_candidato_munzona_<YEAR>.zip`, 1998 to 2026), president rows only, from `*_BR.csv`, except 1998, see below. Download URLs: https://cdn.tse.jus.br/estatistica/sead/odsele/votacao_candidato_munzona/votacao_candidato_munzona_<YEAR>.zip. The raw ZIPs, about 2.4 GB in total, were deleted after processing in the Python project, to keep the folder reasonable. They are re-downloadable from these URLs. See the Python project's data/raw/PROVENANCE.md for exact sizes.
 - TSE open data, turnout details by municipality and zone (`detalhe_votacao_munzona_<YEAR>.zip`, same years), president rows only, filtered to CD_CARGO=1. Download URLs: https://cdn.tse.jus.br/estatistica/sead/odsele/detalhe_votacao_munzona/detalhe_votacao_munzona_<YEAR>.zip. Kept in the Python project's data/raw/ folder.
@@ -42,4 +42,4 @@ What the files can test: whether the gain was broad, whether the pools cover the
 - No exact split of Lula's gain into votes from particular eliminated candidates' voters was built. Aggregate data cannot measure that split.
 - No extended-hours comparison was built. Inventing the cut would be fabricating the test.
 - No churn classifier or forecast was built. No language model was trained or used.
-- Built locally only. Nothing was published, pushed, posted, or signed in to anywhere.
+- Published at github.com/jwavalosq/sql-brazil-2026, story site https://jwavalosq.github.io/sql-brazil-2026/.
